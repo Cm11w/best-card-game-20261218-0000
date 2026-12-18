@@ -1,35 +1,35 @@
-# Two-Faced Table — every card attacks upright and guards reversed
+# Two-Faced Table
 
-**240 two-faced cards · 24 rivals · 36 charms · 12 tables · open opponent intent.** Read the plan, counter its suit, flip your face.
+[![make.fun · best-card-game-20261218-0000](https://make.fun/badge/best-card-game-20261218-0000.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
+[![rank](https://make.fun/badge/best-card-game-20261218-0000/Cm11w/best-card-game-20261218-0000/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
+[![reward](https://make.fun/badge/best-card-game-20261218-0000/Cm11w/best-card-game-20261218-0000/reward.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
 
-[![make.fun · best-card-game-20261218-0000](https://make.fun/badge/best-card-game-20261218-0000.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
-[![rank](https://make.fun/badge/best-card-game-20261218-0000/Cm11w/best-card-game-20261218/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
-[![reward](https://make.fun/badge/best-card-game-20261218-0000/Cm11w/best-card-game-20261218/reward.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
+A duel card game where every card has two faces. Play a card upright and it
+attacks with its first suit. Play it inverted and it guards its lane with its
+second suit while mending your life total. The rival plays with an open hand:
+a banner always names the exact card, face, value and lane coming next, and
+the suit that counters it, so every turn is a decision about what to flip.
 
-An original card game for the [Make the best card game bounty](https://make.fun/bounty/best-card-game-20261218-0000) on make.fun.
+Four suits chase each other in a ring. EMBER beats LEAF, LEAF beats STONE,
+STONE beats TIDE and TIDE beats EMBER, and a counter hit deals +2 damage. A
+season wheel turns each round and strengthens one suit. Win a duel and draft
+one of three charms before the next rival, at a new table that bends one rule.
 
-Every card in **Two-Faced Table** is two cards. Played **upright**, it attacks its lane with its first suit. Played **reversed**, it guards the lane with its second suit and heals you. You choose the face before you play, so every hand is a decision about which of your ten faces the table needs. The four suits are told apart by colour and shape at once: EMBER the orange triangle burns LEAF the green diamond, LEAF roots through STONE the purple square, STONE dams TIDE the blue circle, and TIDE douses EMBER. Countering a suit strikes for two extra.
+The collection holds 240 two-faced cards built from 40 named figures across
+the six suit pairings, 24 named rivals, 36 charms and 12 rule-bending tables.
 
-The rival plays with an **open hand and a named intent**. The banner over the table states the exact card, face, value and lane the rival will play next, and names the suit that counters it. Nothing is hidden: the whole game is reading the plan and answering it, by countering its suit, reversing a guard into its lane, or racing its life total before the intent lands. A **season wheel** turns every round and strengthens one suit, so when you play a card matters as much as which face you show.
+## Play
 
-## The campaign
+Serve the game folder with any static server, or run:
 
-- **240 two-faced cards** — 40 named figures in all 6 suit pairings, each with its own cost, attack, guard and heal.
-- **24 rivals** with names, titles, life totals and favoured suits, from Mina the Paper Dealer to The Dealer, who plays both faces at once.
-- **36 charms**, drafted one of three after every won duel: Season Ticket, Iron Ribbon, Paper Storm and 33 more.
-- **12 tables** that change one rule of the room, from the Morning Market Table to the Mirror Hall where intent is always exact.
-- Three lanes, energy that grows over rounds, attackers that wear down as they strike, fatigue when a deck runs out, score, quick duel, full keyboard play (1–5 select, F flip face, Q/W/E lanes, Space end turn, M mute), WebAudio card flips and strikes, and a bright paper theatre table that never hides a card.
+    node serve.ts
 
-## Playing it
+Then open the printed address in a desktop browser. Click a card in your
+hand, choose its ATK or GRD face, then click a lane. Keys 1 to 5 select a
+card, F flips the chosen face, and Enter ends the turn.
 
-Open `game/index.html` in a desktop browser, or run `node serve.ts` and visit http://localhost:8080. Everything is static and offline: no network request, no library, no build step, system fonts only. Click a card, flip its face, click a lane. Screenshot presets live at `?shot=1` to `?shot=4`: the full duel table, the title, the victory draft, and defeat.
+## Hand in
 
-## Layout
+    mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-- `main.ts` hands the entry in: it copies `game/` and `screenshots/` to the output directory and writes `dossier.json` with the vendored make.fun library.
-- `game/src/cards.js` is the data: 240 two-faced cards, 24 rivals, 36 charms, 12 tables, the counter wheel.
-- `game/src/engine.js` is the rules: orientation, lanes, season, open intent, draft, and a headless simulation proof.
-- `game/src/render.js` paints the paper theatre table, split two-colour cards, intent banner and season wheel.
-- `game/src/main.js` is input and the game loop, with a `window.__game` surface for automated play-testing.
-- `game/src/shots.js` holds the deterministic screenshot presets; `game/src/audio.js` is the WebAudio table sounds.
-- `vendor/makefun-game.ts` is the kit library, copied unchanged. MIT licensed; see `LICENSE`.
+This copies game/ and screenshots/ into out/ and writes out/dossier.json.

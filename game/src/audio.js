@@ -1,25 +1,52 @@
-// audio.js — tiny WebAudio table sounds: card flip, snap, strike, victory flourish. No audio files.
+// Two-Faced Table sound: small synthesized tones, no audio files.
+// The context is created on the first user gesture, as browsers require.
+
 let ctx = null;
-export let muted = false;
-export function toggleMute() { muted = !muted; return muted; }
-function ensure() {
-  if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } }
+let muted = false;
+
+function ensureContext() {
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+  }
   if (ctx.state === 'suspended') ctx.resume();
   return ctx;
 }
-function tone(freq, dur, type = 'sine', gain = 0.12, delay = 0, slide = 0) {
-  if (muted) return;
-  const ac = ensure(); if (!ac) return;
-  const t0 = ac.currentTime + delay;
-  const osc = ac.createOscillator(), g = ac.createGain();
-  osc.type = type; osc.frequency.setValueAtTime(freq, t0);
-  if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t0 + dur);
-  g.gain.setValueAtTime(gain, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  osc.connect(g).connect(ac.destination); osc.start(t0); osc.stop(t0 + dur + 0.02);
+
+function tone(freq, start, length, type, gainPeak) {
+  const ac = ensureContext();
+  if (!ac || muted) return;
+  const osc = ac.createOscillator();
+  const gain = ac.createGain();
+  const t = ac.currentTime + start;
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(gainPeak, t + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+  osc.connect(gain).connect(ac.destination);
+  osc.start(t);
+  osc.stop(t + length + 0.05);
 }
-export const playFlip = () => { tone(520, 0.09, 'triangle', 0.1, 0, 380); tone(880, 0.07, 'triangle', 0.07, 0.05); };
-export const playSnap = () => { tone(180, 0.08, 'square', 0.08, 0, -90); tone(720, 0.06, 'triangle', 0.09, 0.02); };
-export const playStrike = () => { tone(120, 0.18, 'sawtooth', 0.1, 0, -60); tone(340, 0.1, 'triangle', 0.08, 0.03, -160); };
-export const playHeal = () => { tone(523, 0.14, 'sine', 0.1); tone(784, 0.18, 'sine', 0.1, 0.1); };
-export const playVictory = () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.32, 'triangle', 0.13, i * 0.13));
-export const playDefeat = () => [392, 330, 262, 196].forEach((f, i) => tone(f, 0.36, 'triangle', 0.11, i * 0.16));
+
+export function toggleMute() {
+  muted = !muted;
+  return muted;
+}
+
+export function isMuted() {
+  return muted;
+}
+
+export const sfx = {
+  select() { tone(660, 0, 0.09, 'triangle', 0.08); },
+  flip() { tone(440, 0, 0.08, 'sine', 0.09); tone(880, 0.07, 0.1, 'sine', 0.07); },
+  play() { tone(220, 0, 0.14, 'triangle', 0.14); tone(330, 0.05, 0.12, 'triangle', 0.1); },
+  strike() { tone(160, 0, 0.16, 'sawtooth', 0.1); tone(90, 0.03, 0.2, 'square', 0.06); },
+  mend() { tone(523, 0, 0.16, 'sine', 0.08); tone(784, 0.1, 0.2, 'sine', 0.07); },
+  turn() { tone(392, 0, 0.1, 'triangle', 0.08); },
+  victory() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.3, 'triangle', 0.12)); },
+  defeat() { [392, 330, 262, 196].forEach((f, i) => tone(f, i * 0.16, 0.34, 'sine', 0.11)); },
+  draft() { tone(784, 0, 0.14, 'triangle', 0.1); tone(1175, 0.09, 0.2, 'triangle', 0.09); },
+};
